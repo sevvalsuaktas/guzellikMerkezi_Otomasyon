@@ -1,13 +1,31 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
     <title>Müşteri Paneli</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body class="bg-light">
-<nav class="navbar navbar-dark bg-primary p-3">
-    <span class="navbar-brand">Güzellik Salonu Randevu Sistemi</span>
-    <span class="text-white" th:text="${session.oturumdakiKullanici.adSoyad}">Hoşgeldin</span>
+<nav class="navbar navbar-expand-lg navbar-dark p-3 mb-4">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center fw-bold" href="#">
+            <img th:src="@{/images/logo.png}" alt="AYŞESU Beauty Center Logo"
+                 width="45" height="45" class="me-2 d-inline-block align-text-top">
+            <span>AYŞESU BEAUTY CENTER</span>
+        </a>
+
+        <div class="ms-auto d-flex align-items-center">
+            <span class="text-white me-3">
+                <i class="fas fa-sparkles me-1" style="color: var(--gold-soft);"></i>
+                <span th:text="${session.oturumdakiKullanici.adSoyad}">Müşteri</span>
+            </span>
+            <a href="/login" class="btn btn-outline-light btn-sm rounded-pill">
+                <i class="fas fa-sign-out-alt"></i> Çıkış
+            </a>
+        </div>
+    </div>
 </nav>
 
 <div class="container mt-5">
@@ -26,27 +44,28 @@
                     </div>
                     <form th:action="@{/dashboard/musteri/randevu-al}" method="post">
                         <div class="mb-3">
-                            <label class="form-label">Hizmet Seçin</label>
+                            <label class="form-label"><i class="fas fa-magic me-1"></i> Hizmet Seçin</label>
                             <select name="hizmetId" class="form-select" required>
                                 <option th:each="h : ${hizmetler}" th:value="${h.hizmet_id}" th:text="${h.ad + ' - ' + h.hizmet_fiyati + ' TL'}"></option>
                             </select>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Uzman Personel</label>
+                            <label class="form-label"><i class="fas fa-user-tie me-1"></i> Uzman Personel</label>
                             <select name="personelId" class="form-select" required>
                                 <option th:each="p : ${personeller}" th:value="${p.id}" th:text="${p.adSoyad}"></option>
                             </select>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label">Randevu Tarihi ve Saati</label>
+                            <label class="form-label"><i class="far fa-clock me-1"></i> Randevu Tarihi ve Saati</label>
                             <input type="datetime-local" name="tarih" class="form-control" required>
                         </div>
-                        <button type="submit" class="btn btn-primary w-100">Randevuyu Kaydet</button>
+                        <button class="btn btn-primary"><i class="fas fa-calendar-check me-2"></i>Randevuyu Kaydet</button>
                     </form>
                 </div>
             </div>
         </div>
     </div>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

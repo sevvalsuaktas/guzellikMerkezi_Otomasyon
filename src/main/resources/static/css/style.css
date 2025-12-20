@@ -1,0 +1,78 @@
+:root {
+    --soft-pink: #fce4ec;
+    --beauty-pink: #f06292;
+    --dark-pink: #d81b60;
+    --gold-soft: #d4af37;
+    --white: #ffffff;
+}
+
+body {
+    background-color: var(--soft-pink) !important;
+    font-family: 'Poppins', sans-serif;
+    color: #4a4a4a;
+}
+
+.navbar {
+    background: linear-gradient(45deg, var(--beauty-pink), var(--dark-pink)) !important;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    border-bottom: 3px solid var(--gold-soft);
+}
+
+.card {
+    border: none !important;
+    border-radius: 20px !important;
+    box-shadow: 0 10px 30px rgba(240, 98, 146, 0.1) !important;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+
+.card-header {
+    background-color: var(--white) !important;
+    border-bottom: 2px solid var(--soft-pink) !important;
+    color: var(--dark-pink) !important;
+    font-weight: bold;
+    text-align: center;
+    font-size: 1.2rem;
+}
+
+.btn-primary, .btn-success, .btn-warning, .btn-danger {
+    border-radius: 50px !important;
+    padding: 10px 25px !important;
+    border: none !important;
+    transition: all 0.3s ease;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 0.8rem;
+}
+
+.btn-primary { background-color: var(--beauty-pink) !important; color: white !important; }
+.btn-primary:hover { background-color: var(--dark-pink) !important; transform: translateY(-2px); }
+
+.table {
+    background-color: white;
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+.table thead {
+    background-color: var(--soft-pink);
+    color: var(--dark-pink);
+}
+
+/* Form elemanları odaklandığında pembe parlasın */
+.form-control:focus {
+    border-color: var(--beauty-pink);
+    box-shadow: 0 0 0 0.25rem rgba(240, 98, 146, 0.25);
+}
+
+/* İkonların varsayılan pembe rengi */
+.fas, .far {
+    color: var(--beauty-pink);
+    margin-right: 8px; /* Metinle arasına mesafe koyar */
+}
+
+/* Buton içindeki ikonlar beyaz kalsın */
+.btn .fas, .btn .far {
+    color: white !important;
+}

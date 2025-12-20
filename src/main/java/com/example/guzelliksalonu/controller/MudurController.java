@@ -1,15 +1,14 @@
 package com.example.guzelliksalonu.controller;
 
 import com.example.guzelliksalonu.model.Randevu;
+import com.example.guzelliksalonu.model.Urun;
 import com.example.guzelliksalonu.repository.RandevuRepository;
+import com.example.guzelliksalonu.repository.UrunRepository;
 import com.example.guzelliksalonu.service.UrunService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
@@ -20,6 +19,8 @@ public class MudurController {
 
     @Autowired
     private RandevuRepository randevuRepository;
+    @Autowired
+    private UrunRepository urunRepository;
 
     @GetMapping
     public String mudurAnaSayfa(Model model) {
@@ -63,6 +64,37 @@ public class MudurController {
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("hata", "Hata: " + e.getMessage());
         }
+        return "redirect:/dashboard/mudur";
+    }
+
+    @PostMapping("/urun/ekle")
+    public String urunEkle(@ModelAttribute Urun urun, RedirectAttributes redirectAttributes) {
+        try {
+            urunRepository.save(urun);
+            redirectAttributes.addFlashAttribute("mesaj", "Yeni ürün başarıyla eklendi!");
+        } catch (Exception e) {
+            // Konsolda hatanın tam nedenini yazdırır (Sütun adı hatası mı, kısıtlama hatası mı?)
+            e.printStackTrace();
+            redirectAttributes.addFlashAttribute("hata", "Ürün eklenemedi: Veri formatı hatalı.");
+        }
+        return "redirect:/dashboard/mudur";
+    }
+
+    @PostMapping("/urun/stok-artir")
+    public String stokArtir(@RequestParam Long urun_id, @RequestParam Integer stokMiktari, RedirectAttributes redirectAttributes) {
+        Urun urun = urunRepository.findById(urun_id).orElse(null);
+        if (urun != null) {
+            urun.setStokMiktari(urun.getStokMiktari() + stokMiktari);
+            urunRepository.save(urun);
+            redirectAttributes.addFlashAttribute("mesaj", urun.getUrun_adi() + " stoğu güncellendi!");
+        }
+        return "redirect:/dashboard/mudur";
+    }
+
+    @PostMapping("/urun/sil")
+    public String urunSil(@RequestParam Long urun_id, RedirectAttributes redirectAttributes) {
+        urunRepository.deleteById(urun_id);
+        redirectAttributes.addFlashAttribute("mesaj", "Ürün sistemden silindi.");
         return "redirect:/dashboard/mudur";
     }
 }
