@@ -17,6 +17,5 @@ public class Izin {
     @JoinColumn(name = "personel_id")
     private Kullanici personel;
 
-    private LocalDate izin_tarih;
-    private String aciklama;
+    private LocalDate tarih;
 }

@@ -1,0 +1,88 @@
+package com.example.guzelliksalonu.controller;
+
+import com.example.guzelliksalonu.model.Kullanici;
+import com.example.guzelliksalonu.model.Randevu;
+import com.example.guzelliksalonu.repository.HizmetRepository;
+import com.example.guzelliksalonu.repository.KullaniciRepository;
+import com.example.guzelliksalonu.repository.RandevuRepository;
+import jakarta.servlet.http.HttpSession;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.time.LocalDateTime;
+
+@Controller
+@RequestMapping("/dashboard/musteri")
+public class MusteriController {
+
+    @Autowired
+    private HizmetRepository hizmetRepository;
+
+    @Autowired
+    private KullaniciRepository kullaniciRepository;
+
+    @Autowired
+    private RandevuRepository randevuRepository;
+
+    @GetMapping
+    public String musteriPaneli(@RequestParam(required = false) boolean yeni,
+                                Model model, HttpSession session) {
+        Kullanici musteri = (Kullanici) session.getAttribute("oturumdakiKullanici");
+        if (musteri == null) return "redirect:/login";
+
+        // Eğer "Yeni Randevu Al" butonuna basılmamışsa (yeni == false) aktif randevu kontrolü yap
+        if (!yeni) {
+            Randevu aktifRandevu = randevuRepository.findAktifRandevu(musteri, "TAMAMLANDI");
+            if (aktifRandevu != null) {
+                model.addAttribute("randevu", aktifRandevu);
+                return "dashboard/randevu_detay";
+            }
+        }
+
+        // "yeni=true" ise veya aktif randevu yoksa formu göster
+        model.addAttribute("hizmetler", hizmetRepository.findAll());
+        model.addAttribute("personeller", kullaniciRepository.findByRol("PERSONEL"));
+        return "dashboard/musteri";
+    }
+
+    @PostMapping("/randevu-al")
+    public String randevuAl(@RequestParam Long hizmetId,
+                            @RequestParam Long personelId,
+                            @RequestParam String tarih,
+                            HttpSession session,
+                            RedirectAttributes redirectAttributes,
+                            Model model) {
+        try {
+            Kullanici musteri = (Kullanici) session.getAttribute("oturumdakiKullanici");
+
+            Randevu yeni = new Randevu();
+            yeni.setMusteri(musteri);
+            yeni.setPersonel(kullaniciRepository.findById(personelId).orElse(null));
+            yeni.setHizmet(hizmetRepository.findById(hizmetId).orElse(null));
+            yeni.setTarih(LocalDateTime.parse(tarih));
+            yeni.setRandevu_durum("BEKLEMEDE");
+
+            // 3. Veritabanına kaydediyoruz trigger burda devreye girecek
+            Randevu kaydedilenRandevu = randevuRepository.save(yeni);
+
+            model.addAttribute("randevu", kaydedilenRandevu);
+            return "dashboard/randevu_detay";
+        } catch (Exception e) {
+            String hataMesaji = e.getMessage();
+
+            if (hataMesaji.contains("izinlidir")) {
+                hataMesaji = "Seçtiğiniz personel bu tarihte izinlidir!";
+            } else if (hataMesaji.contains("başka bir randevusu var")) {
+                hataMesaji = "Bu saat aralığında personelin başka bir randevusu var!";
+            }
+            redirectAttributes.addFlashAttribute("hata", hataMesaji);
+            return "redirect:/dashboard/musteri";
+        }
+    }
+}

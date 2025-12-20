@@ -13,6 +13,14 @@ public class UrunService {
     private UrunRepository urunRepository;
 
     public List<Urun> tumUrunleriGetir() {
-        return urunRepository.findAll();
+        //return urunRepository.findAll();
+        return urunRepository.tumUrunleriSiraliGetir();
+    }
+
+    public void stokDus(Long urun_id, Integer stokMiktari) {
+        Urun urun = urunRepository.findById(urun_id)
+                .orElseThrow(() -> new RuntimeException("Ürün bulunamadı"));
+        urun.setStokMiktari(urun.getStokMiktari() - stokMiktari);
+        urunRepository.save(urun); // burada trigger devreye girecek
     }
 }

@@ -1,5 +1,6 @@
 package com.example.guzelliksalonu.controller;
 
+import com.example.guzelliksalonu.repository.KullaniciRepository;
 import org.springframework.ui.Model;
 import com.example.guzelliksalonu.model.Kullanici;
 import com.example.guzelliksalonu.service.KullaniciService;
@@ -14,6 +15,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 public class LoginController {
     @Autowired
     private KullaniciService kullaniciService;
+    @Autowired
+    private KullaniciRepository kullaniciRepository;
 
     @GetMapping("/login")
     public String loginSayfasi(){
@@ -32,14 +35,34 @@ public class LoginController {
 
             if(kullanici.getRol().equals("MUDUR")) {
                 return "redirect:/dashboard/mudur";
-            } else if (kullanici.getRol().equals("PERSONEL")) {
-                return "redirect:/dashboard/personel";
-            } else {
+            } else if (kullanici.getRol().equals("MUSTERİ")) {
                 return "redirect:/dashboard/musteri";
+            } else {
+                return "redirect:/dashboard/personel";
             }
         }
 
         model.addAttribute("hata", "Geçersiz kullanıcı adı veya şifre!");
         return "login";
+    }
+
+    @GetMapping("/register")
+    public String registerSayfasi(){
+        return "register";
+    }
+
+    @PostMapping("/register")
+    public String kayitOl(@RequestParam String adSoyad,
+                          @RequestParam String kullaniciAdi,
+                          @RequestParam String sifre) {
+        Kullanici yeniKullanici = new Kullanici();
+        yeniKullanici.setAdSoyad(adSoyad);
+        yeniKullanici.setKullaniciAdi(kullaniciAdi);
+        yeniKullanici.setSifre(sifre);
+        yeniKullanici.setRol("MUSTERİ");
+
+        kullaniciRepository.save(yeniKullanici);
+
+        return "redirect:/login?kayitBasarili";
     }
 }

@@ -4,24 +4,94 @@
     <title>Müdür Paneli</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
-<body>
+<body class="bg-light">
 <nav class="navbar navbar-dark bg-dark p-3">
     <span class="navbar-brand">Güzellik Salonu Yönetim Paneli</span>
-    <span class="text-white" th:text="${session.oturumdakiKullanici.adSoyad}">Hoşgeldin</span>
+    <span class="text-white" th:if="${session.oturumdakiKullanici != null}" th:text="${session.oturumdakiKullanici.adSoyad}">Hoşgeldin</span>
 </nav>
+
 <div class="container mt-4">
     <h2>Müdür Dashboard</h2>
-    <div class="row">
-        <div class="col-md-4">
-            <div class="card bg-primary text-white p-3">
-                <h4>Randevular</h4>
-                <p>Bugün bekleyen randevuları yönetin.</p>
+
+    <div th:if="${mesaj}" class="alert alert-success mt-3" th:text="${mesaj}"></div>
+    <div th:if="${hata}" class="alert alert-danger mt-3" th:text="${hata}"></div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">Stok Durumu</h4>
+                </div>
+                <div class="card-body">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                        <tr>
+                            <th>Ürün Adı</th>
+                            <th>Mevcut Stok</th>
+                            <th>İşlem</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="urun : ${urunler}">
+                            <td th:text="${urun.urun_adi}"></td>
+                            <td th:text="${urun.stokMiktari}"></td>
+                            <td>
+                                <form th:action="@{/dashboard/mudur/stok-dus}" method="post" style="display:inline;">
+                                    <input type="hidden" name="urun_id" th:value="${urun.urun_id}">
+                                    <input type="hidden" name="stokMiktari" value="1">
+                                    <button type="submit" class="btn btn-warning btn-sm">1 Adet Kullan</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="card bg-success text-white p-3">
-                <h4>Stok Durumu</h4>
-                <p>Azalan ürünleri kontrol edin.</p>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Bekleyen Randevular</h4>
+                </div>
+                <table class="table table-hover">
+                    <thead>
+                    <tr>
+                        <th>Müşteri</th>
+                        <th>Personel</th>
+                        <th>Hizmet</th>
+                        <th>Tarih</th>
+                        <th>Durum</th>
+                        <th>İşlem</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="randevu : ${randevular}">
+                        <td th:text="${randevu.musteri.adSoyad}"></td>
+                        <td th:text="${randevu.personel.adSoyad}"></td>
+                        <td th:text="${randevu.hizmet.ad}"></td>
+                        <td th:text="${#temporals.format(randevu.tarih, 'dd.MM.yyyy HH:mm')}"></td>
+                        <td>
+                <span th:text="${randevu.randevu_durum}"
+                      th:class="${randevu.randevu_durum == 'TAMAMLANDI' ? 'badge bg-secondary' : 'badge bg-warning text-dark'}">
+                </span>
+                        </td>
+                        <td>
+                            <form th:if="${randevu.randevu_durum == 'BEKLEMEDE'}"
+                                  th:action="@{/dashboard/mudur/randevu-tamamla}" method="post">
+                                <input type="hidden" name="randevu_id" th:value="${randevu.randevu_id}">
+
+                                <input type="hidden" name="urun_id" value="1">
+                                <input type="hidden" name="stokMiktari" value="1">
+
+                                <button type="submit" class="btn btn-primary btn-sm">Randevuyu Bitir</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>

@@ -10,7 +10,9 @@ public class Hizmet {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long hizmet_id;
-    private String hizmet_adi;
+    @Column(name = "hizmet_adi")
+    private String ad;
     private Double hizmet_fiyati;
     private Integer hizmet_sure;
+    private Integer urun_id;
 }
