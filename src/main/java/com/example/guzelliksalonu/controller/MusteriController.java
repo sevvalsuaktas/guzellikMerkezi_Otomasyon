@@ -85,4 +85,21 @@ public class MusteriController {
             return "redirect:/dashboard/musteri";
         }
     }
+
+    // Randevu İptal Metodu
+    @PostMapping("/randevu-iptal")
+    public String randevuIptal(@RequestParam Long randevuId, RedirectAttributes redirectAttributes) {
+        try {
+            Randevu randevu = randevuRepository.findById(randevuId).orElse(null);
+            if (randevu != null) {
+                // Randevuyu tamamen silmek yerine durumunu İPTAL olarak güncelleyelim
+                randevu.setRandevu_durum("İPTAL EDİLDİ");
+                randevuRepository.save(randevu);
+                redirectAttributes.addFlashAttribute("mesaj", "Randevunuz iptal edildi.");
+            }
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("hata", "İptal işlemi başarısız: " + e.getMessage());
+        }
+        return "redirect:/dashboard/musteri";
+    }
 }

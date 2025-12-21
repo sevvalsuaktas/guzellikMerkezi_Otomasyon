@@ -54,6 +54,18 @@
 
             <hr class="my-4" style="border-top: 2px dashed var(--soft-pink);">
 
+            <div class="d-grid gap-2 mb-2">
+                <form th:if="${randevu.randevu_durum == 'BEKLEMEDE'}"
+                      th:action="@{/dashboard/musteri/randevu-iptal}" method="post"
+                      onsubmit="return confirm('Bu randevuyu iptal etmek istediğinize emin misiniz?');">
+
+                    <input type="hidden" name="randevuId" th:value="${randevu.randevu_id}">
+
+                    <button type="submit" class="btn btn-outline-danger w-100 shadow-sm">
+                        <i class="fas fa-times-circle me-2"></i>Randevuyu İptal Et
+                    </button>
+                </form>
+            </div>
             <div class="d-grid gap-2">
                 <a href="/login" class="btn btn-primary shadow-sm">
                     <i class="fas fa-arrow-left me-2"></i>Panelime Dön
