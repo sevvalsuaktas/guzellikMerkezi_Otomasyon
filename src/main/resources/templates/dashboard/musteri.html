@@ -11,7 +11,7 @@
 <nav class="navbar navbar-expand-lg navbar-dark p-3 mb-4">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center fw-bold" href="#">
-            <img th:src="@{/images/logo.png}" alt="AYŞESU Beauty Center Logo"
+            <img th:src="@{/images/logo.png}" alt="Logo"
                  width="45" height="45" class="me-2 d-inline-block align-text-top">
             <span>AYŞESU BEAUTY CENTER</span>
         </a>
@@ -21,46 +21,119 @@
                 <i class="fas fa-sparkles me-1" style="color: var(--gold-soft);"></i>
                 <span th:text="${session.oturumdakiKullanici.adSoyad}">Müşteri</span>
             </span>
-            <a href="/login" class="btn btn-outline-light btn-sm rounded-pill">
+            <a href="/logout" class="btn btn-outline-light btn-sm rounded-pill">
                 <i class="fas fa-sign-out-alt"></i> Çıkış
             </a>
         </div>
     </div>
 </nav>
 
-<div class="container mt-5">
+<div class="container mt-4">
+    <div th:if="${hata}" class="alert alert-danger shadow-sm alert-dismissible fade show" role="alert">
+        <strong>Dikkat!</strong> <span th:text="${hata}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${mesaj}" class="alert alert-success shadow-sm alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle me-2"></i><span th:text="${mesaj}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
     <div class="row">
-        <div class="col-md-6 offset-md-3">
-            <div class="card shadow">
-                <div class="card-header bg-primary text-white">
-                    <h4>Hemen Randevu Al</h4>
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow border-0">
+                <div class="card-header bg-primary text-white text-center py-3">
+                    <h5 class="mb-0"><i class="fas fa-calendar-plus me-2"></i>Yeni Randevu Al</h5>
                 </div>
                 <div class="card-body">
-                    <div th:if="${hata}" class="alert alert-danger shadow-sm" role="alert">
-                        <strong>Dikkat!</strong> <span th:text="${hata}">Hata mesajı burada görünecek</span>
-                    </div>
-                    <div th:if="${mesaj}" class="alert alert-success shadow-sm" role="alert">
-                        <span th:text="${mesaj}">İşlem başarılı</span>
-                    </div>
                     <form th:action="@{/dashboard/musteri/randevu-al}" method="post">
                         <div class="mb-3">
-                            <label class="form-label"><i class="fas fa-magic me-1"></i> Hizmet Seçin</label>
-                            <select name="hizmetId" class="form-select" required>
-                                <option th:each="h : ${hizmetler}" th:value="${h.hizmet_id}" th:text="${h.ad + ' - ' + h.hizmet_fiyati + ' TL'}"></option>
-                            </select>
+                            <label class="form-label small text-muted fw-bold">Hizmet Seçin</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="fas fa-magic text-pink"></i></span>
+                                <select name="hizmetId" class="form-select" required>
+                                    <option th:each="h : ${hizmetler}" th:value="${h.hizmet_id}" th:text="${h.ad + ' - ' + h.hizmet_fiyati + ' TL'}"></option>
+                                </select>
+                            </div>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label"><i class="fas fa-user-tie me-1"></i> Uzman Personel</label>
-                            <select name="personelId" class="form-select" required>
-                                <option th:each="p : ${personeller}" th:value="${p.id}" th:text="${p.adSoyad}"></option>
-                            </select>
+                            <label class="form-label small text-muted fw-bold">Uzman Personel</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="fas fa-user-tie text-pink"></i></span>
+                                <select name="personelId" class="form-select" required>
+                                    <option th:each="p : ${personeller}" th:value="${p.id}" th:text="${p.adSoyad}"></option>
+                                </select>
+                            </div>
                         </div>
-                        <div class="mb-3">
-                            <label class="form-label"><i class="far fa-clock me-1"></i> Randevu Tarihi ve Saati</label>
-                            <input type="datetime-local" name="tarih" class="form-control" required>
+                        <div class="mb-4">
+                            <label class="form-label small text-muted fw-bold">Tarih ve Saat</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="far fa-clock text-pink"></i></span>
+                                <input type="datetime-local" name="tarih" class="form-control" required>
+                            </div>
                         </div>
-                        <button class="btn btn-primary"><i class="fas fa-calendar-check me-2"></i>Randevuyu Kaydet</button>
+                        <button class="btn btn-primary w-100 fw-bold shadow-sm">
+                            <i class="fas fa-check me-2"></i>Randevuyu Kaydet
+                        </button>
                     </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card shadow border-0">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+                    <h5 class="mb-0"><i class="fas fa-list-alt me-2"></i>Randevularım</h5>
+                    <span class="badge bg-light text-dark rounded-pill" th:text="${#lists.size(randevularim) + ' Adet'}">0 Adet</span>
+                </div>
+                <div class="card-body p-0 table-responsive">
+                    <div th:if="${#lists.isEmpty(randevularim)}" class="text-center p-5 text-muted">
+                        <i class="fas fa-calendar-times fa-3x mb-3 text-pink-light"></i>
+                        <p>Henüz aktif bir randevunuz bulunmuyor.</p>
+                        <small>Soldaki formdan hemen randevu oluşturabilirsiniz!</small>
+                    </div>
+
+                    <table class="table table-hover align-middle mb-0" th:unless="${#lists.isEmpty(randevularim)}">
+                        <thead class="table-light text-secondary small">
+                        <tr>
+                            <th>Hizmet</th>
+                            <th>Personel</th>
+                            <th>Tarih</th>
+                            <th>Durum</th>
+                            <th>İşlem</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="r : ${randevularim}">
+                            <td>
+                                <span class="fw-bold text-pink" th:text="${r.hizmet.ad}"></span>
+                                <br><small class="text-muted" th:text="${r.hizmet.hizmet_fiyati + ' TL'}"></small>
+                            </td>
+                            <td th:text="${r.personel.adSoyad}"></td>
+                            <td>
+                                <div class="d-flex flex-column">
+                                    <span class="fw-bold" th:text="${#temporals.format(r.tarih, 'dd.MM.yyyy')}"></span>
+                                    <small class="text-muted" th:text="${#temporals.format(r.tarih, 'HH:mm')}"></small>
+                                </div>
+                            </td>
+                            <td>
+                                <span th:text="${r.randevu_durum}"
+                                      th:class="${r.randevu_durum == 'BEKLEMEDE' ? 'badge bg-warning text-dark' :
+                                                 (r.randevu_durum == 'TAMAMLANDI' ? 'badge bg-success' : 'badge bg-secondary')}">
+                                </span>
+                            </td>
+                            <td>
+                                <form th:if="${r.randevu_durum == 'BEKLEMEDE'}"
+                                      th:action="@{/dashboard/musteri/randevu-iptal}" method="post"
+                                      onsubmit="return confirm('Randevuyu iptal etmek istiyor musunuz?');">
+                                    <input type="hidden" name="randevuId" th:value="${r.randevu_id}">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                                        <i class="fas fa-times me-1"></i> İptal
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>

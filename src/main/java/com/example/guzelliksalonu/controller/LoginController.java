@@ -10,6 +10,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class LoginController {
@@ -18,9 +19,30 @@ public class LoginController {
     @Autowired
     private KullaniciRepository kullaniciRepository;
 
+    @GetMapping("/")
+    public String kokDizin() {
+        return "redirect:/login";
+    }
+
     @GetMapping("/login")
-    public String loginSayfasi(){
-        return "login"; // templates/login.html'i arayacak
+    public String anaSayfa(HttpSession session) {
+        Kullanici kullanici = (Kullanici) session.getAttribute("oturumdakiKullanici");
+        if (kullanici != null) {
+            if ("MUDUR".equals(kullanici.getRol())) {
+                return "redirect:/dashboard/mudur";
+            } else if ("PERSONEL".equals(kullanici.getRol())) {
+                return "redirect:/dashboard/personel";
+            } else {
+                return "redirect:/dashboard/musteri";
+            }
+        }
+        return "login";
+    }
+
+    @GetMapping("/logout")
+    public String cikisYap(HttpSession session) {
+        session.invalidate();
+        return "redirect:/login";
     }
 
     @PostMapping("/login")
@@ -54,13 +76,18 @@ public class LoginController {
     @PostMapping("/register")
     public String kayitOl(@RequestParam String adSoyad,
                           @RequestParam String kullaniciAdi,
-                          @RequestParam String sifre) {
+                          @RequestParam String sifre,
+                          RedirectAttributes redirectAttributes) {
+
         Kullanici yeniKullanici = new Kullanici();
         yeniKullanici.setAdSoyad(adSoyad);
         yeniKullanici.setKullaniciAdi(kullaniciAdi);
         yeniKullanici.setSifre(sifre);
         yeniKullanici.setRol("MUSTERİ");
-
+        if (yeniKullanici.getSifre() == null || yeniKullanici.getSifre().length() < 8) {
+            redirectAttributes.addFlashAttribute("hata", "Şifre en az 8 karakter uzunluğunda olmalıdır!");
+            return "redirect:/register";
+        }
         kullaniciRepository.save(yeniKullanici);
 
         return "redirect:/login?kayitBasarili";

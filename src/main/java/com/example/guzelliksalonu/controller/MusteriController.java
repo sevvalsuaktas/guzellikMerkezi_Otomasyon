@@ -31,23 +31,23 @@ public class MusteriController {
     private RandevuRepository randevuRepository;
 
     @GetMapping
-    public String musteriPaneli(@RequestParam(required = false) boolean yeni,
-                                Model model, HttpSession session) {
+    public String musteriPaneli(Model model, HttpSession session) {
         Kullanici musteri = (Kullanici) session.getAttribute("oturumdakiKullanici");
         if (musteri == null) return "redirect:/login";
 
         // Eğer "Yeni Randevu Al" butonuna basılmamışsa (yeni == false) aktif randevu kontrolü yap
-        if (!yeni) {
-            Randevu aktifRandevu = randevuRepository.findAktifRandevu(musteri, "TAMAMLANDI");
-            if (aktifRandevu != null) {
-                model.addAttribute("randevu", aktifRandevu);
-                return "dashboard/randevu_detay";
-            }
-        }
+//        if (!yeni) {
+//            Randevu aktifRandevu = randevuRepository.findAktifRandevu(musteri, "TAMAMLANDI");
+//            if (aktifRandevu != null) {
+//                model.addAttribute("randevu", aktifRandevu);
+//                return "dashboard/randevu_detay";
+//            }
+//        }
 
         // "yeni=true" ise veya aktif randevu yoksa formu göster
         model.addAttribute("hizmetler", hizmetRepository.findAll());
         model.addAttribute("personeller", kullaniciRepository.findByRol("PERSONEL"));
+        model.addAttribute("randevularim", randevuRepository.findByMusteri(musteri));
         return "dashboard/musteri";
     }
 

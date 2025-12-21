@@ -20,6 +20,9 @@
                 <i class="fas fa-sparkles me-1" style="color: var(--gold-soft);"></i>
                 <span th:text="${session.oturumdakiKullanici.adSoyad}">Müşteri</span>
             </span>
+            <a href="{/logout}" class="btn btn-outline-light btn-sm rounded-pill">
+                <i class="fas fa-sign-out-alt"></i> Çıkış
+            </a>
         </div>
     </div>
 </nav>
@@ -67,7 +70,7 @@
                 </form>
             </div>
             <div class="d-grid gap-2">
-                <a href="/login" class="btn btn-primary shadow-sm">
+                <a href="/dashboard/musteri" class="btn btn-primary shadow-sm">
                     <i class="fas fa-arrow-left me-2"></i>Panelime Dön
                 </a>
                 <p class="text-center mt-3 small text-muted italic">Bizi tercih ettiğiniz için teşekkür ederiz!</p>

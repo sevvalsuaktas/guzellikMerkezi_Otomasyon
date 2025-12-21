@@ -30,5 +30,7 @@ public interface RandevuRepository extends JpaRepository<Randevu, Long> {
     // Personelin "BEKLEMEDE" veya "TAMAMLANDI" durumundaki TÜM randevularını liste olarak getirir
     @Query("SELECT r FROM Randevu r WHERE r.personel = :personel AND r.randevu_durum = :durum")
     List<Randevu> findByPersonelAndDurum(@Param("personel") Kullanici personel, @Param("durum") String durum);
+
+    List<Randevu> findByMusteri(Kullanici musteri);
 }
 
