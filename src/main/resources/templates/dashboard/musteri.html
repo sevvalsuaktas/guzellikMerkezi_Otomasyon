@@ -50,7 +50,7 @@
                             <label class="form-label small text-muted fw-bold">Hizmet Seçin</label>
                             <div class="input-group">
                                 <span class="input-group-text bg-light"><i class="fas fa-magic text-pink"></i></span>
-                                <select name="hizmetId" class="form-select" required>
+                                <select name="hizmet_id" class="form-select" required>
                                     <option th:each="h : ${hizmetler}" th:value="${h.hizmet_id}" th:text="${h.ad + ' - ' + h.hizmet_fiyati + ' TL'}"></option>
                                 </select>
                             </div>
@@ -59,7 +59,7 @@
                             <label class="form-label small text-muted fw-bold">Uzman Personel</label>
                             <div class="input-group">
                                 <span class="input-group-text bg-light"><i class="fas fa-user-tie text-pink"></i></span>
-                                <select name="personelId" class="form-select" required>
+                                <select name="personel_id" class="form-select" required>
                                     <option th:each="p : ${personeller}" th:value="${p.id}" th:text="${p.adSoyad}"></option>
                                 </select>
                             </div>

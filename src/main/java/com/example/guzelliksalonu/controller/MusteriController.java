@@ -52,8 +52,8 @@ public class MusteriController {
     }
 
     @PostMapping("/randevu-al")
-    public String randevuAl(@RequestParam Long hizmetId,
-                            @RequestParam Long personelId,
+    public String randevuAl(@RequestParam Long hizmet_id,
+                            @RequestParam Long personel_id,
                             @RequestParam String tarih,
                             HttpSession session,
                             RedirectAttributes redirectAttributes,
@@ -63,8 +63,8 @@ public class MusteriController {
 
             Randevu yeni = new Randevu();
             yeni.setMusteri(musteri);
-            yeni.setPersonel(kullaniciRepository.findById(personelId).orElse(null));
-            yeni.setHizmet(hizmetRepository.findById(hizmetId).orElse(null));
+            yeni.setPersonel(kullaniciRepository.findById(personel_id).orElse(null));
+            yeni.setHizmet(hizmetRepository.findById(hizmet_id).orElse(null));
             yeni.setTarih(LocalDateTime.parse(tarih));
             yeni.setRandevu_durum("BEKLEMEDE");
 

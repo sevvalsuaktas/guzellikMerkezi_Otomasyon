@@ -29,7 +29,7 @@
 </nav>
 
 <div class="container mt-4">
-    <h2>Müdür Dashboard</h2>
+    <h2>Müdür Paneli</h2>
 
     <div th:if="${mesaj}" class="alert alert-success mt-3" th:text="${mesaj}"></div>
     <div th:if="${hata}" class="alert alert-danger mt-3" th:text="${hata}"></div>
@@ -93,7 +93,11 @@
             <div class="card shadow-sm">
                 <div class="card-header bg-primary text-white">
                     <h4 class="mb-0">Bekleyen Randevular</h4>
+                    <button class="btn btn-light btn-sm text-primary fw-bold" data-bs-toggle="modal" data-bs-target="#yeniRandevuModal">
+                        <i class="fas fa-plus me-1"></i> Randevu Oluştur
+                    </button>
                 </div>
+
                 <div class="p-3 bg-light border-bottom">
                     <input type="text" id="aramaInput" class="form-control" placeholder="Müşteri veya Personel adı ara...">
                 </div>
@@ -115,19 +119,81 @@
                         <td th:text="${randevu.hizmet.ad}"></td>
                         <td th:text="${#temporals.format(randevu.tarih, 'dd.MM.yyyy HH:mm')}"></td>
                         <td>
-                <span th:text="${randevu.randevu_durum}"
-                      th:class="${randevu.randevu_durum == 'TAMAMLANDI' ? 'badge bg-secondary' : 'badge bg-warning text-dark'}">
-                </span>
+                            <span th:text="${randevu.randevu_durum}"
+                                  th:class="${randevu.randevu_durum == 'TAMAMLANDI' ? 'badge bg-secondary' :
+                                             (randevu.randevu_durum == 'İPTAL EDİLDİ' ? 'badge bg-danger' : 'badge bg-warning text-dark')}">
+                            </span>
                         </td>
                         <td>
-                            <form th:if="${randevu.randevu_durum == 'BEKLEMEDE'}"
-                                  th:action="@{/dashboard/mudur/randevu-tamamla}" method="post">
-                                <input type="hidden" name="randevu_id" th:value="${randevu.randevu_id}">
+                            <div class="d-flex gap-1">
+                                <form th:if="${randevu.randevu_durum == 'BEKLEMEDE'}"
+                                      th:action="@{/dashboard/mudur/randevu-tamamla}" method="post">
+                                    <input type="hidden" name="randevu_id" th:value="${randevu.randevu_id}">
+                                    <button type="submit" class="btn btn-success btn-sm" title="Tamamla"><i class="fas fa-check"></i></button>
+                                </form>
 
-                                <input type="hidden" name="urun_id" value="1">
-                                <input type="hidden" name="stokMiktari" value="1">
+                                <form th:action="@{/dashboard/mudur/randevu-sil}" method="post"
+                                      onsubmit="return confirm('Bu randevuyu silmek istediğinize emin misiniz?');">
+                                    <input type="hidden" name="randevu_id" th:value="${randevu.randevu_id}">
+                                    <button type="submit" class="btn btn-danger btn-sm" title="Sil">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div> <div class="row mt-5 mb-5">
+    <div class="col-md-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+                <h4 class="mb-0"><i class="fas fa-users-cog me-2"></i>Kullanıcı Yönetimi</h4>
+                <button class="btn btn-success fw-bold" data-bs-toggle="modal" data-bs-target="#kullaniciEkleModal">
+                    <i class="fas fa-user-plus me-2"></i>Yeni Kişi Ekle
+                </button>
+            </div>
+            <div class="p-3 bg-light border-bottom">
+                <input type="text" id="kullaniciAramaInput" class="form-control" placeholder="Ad Soyad ile ara...">
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover align-middle mb-0" id="kullaniciTablosu">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Ad Soyad</th>
+                        <th>Kullanıcı Adı</th>
+                        <th>Rol</th>
+                        <th>İşlemler</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="k : ${tumKullanicilar}">
+                        <td class="fw-bold" th:text="${k.adSoyad}"></td>
+                        <td th:text="${k.kullaniciAdi}"></td>
+                        <td>
+                                <span th:text="${k.rol}"
+                                      th:class="${k.rol == 'MUDUR' ? 'badge bg-danger' :
+                                                 (k.rol == 'PERSONEL' ? 'badge bg-primary' : 'badge bg-success')}">
+                                </span>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary me-1 duzenle-btn"
+                                    th:data-id="${k.id}"
+                                    th:data-ad="${k.adSoyad}"
+                                    th:data-user="${k.kullaniciAdi}"
+                                    th:data-rol="${k.rol}"
+                                    data-bs-toggle="modal" data-bs-target="#kullaniciDuzenleModal">
+                                <i class="fas fa-edit"></i>
+                            </button>
 
-                                <button type="submit" class="btn btn-primary btn-sm">Randevuyu Bitir</button>
+                            <form th:action="@{/dashboard/mudur/kullanici/sil}" method="post" style="display:inline;"
+                                  onsubmit="return confirm('Bu kullanıcıyı silmek istediğinize emin misiniz? Eğer randevusu varsa silinemez!');">
+                                <input type="hidden" name="id" th:value="${k.id}">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="fas fa-trash"></i>
+                                </button>
                             </form>
                         </td>
                     </tr>
@@ -135,6 +201,97 @@
                 </table>
             </div>
         </div>
+    </div>
+</div>
+
+    <div class="modal fade" id="kullaniciEkleModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title">Yeni Kişi Ekle</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form th:action="@{/dashboard/mudur/kullanici/ekle}" method="post">
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label>Ad Soyad</label>
+                            <input type="text" name="adSoyad" class="form-control" required placeholder="Örn: Ayşe Yılmaz">
+                        </div>
+                        <div class="mb-3">
+                            <label>Kullanıcı Adı</label>
+                            <input type="text" name="kullaniciAdi" class="form-control" required placeholder="Örn: ayse.yılmaz">
+                        </div>
+                        <div class="mb-3">
+                            <label>Şifre (Boş bırakılırsa 12345678)</label>
+                            <input type="text" name="sifre" class="form-control" placeholder="Varsayılan: 12345678">
+                        </div>
+                        <div class="mb-3">
+                            <label>Rolü</label>
+                            <select name="rol" class="form-select">
+                                <option value="MUSTERI">Müşteri</option>
+                                <option value="PERSONEL">Personel</option>
+                                <option value="MUDUR">Müdür</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-success">Kaydet</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="kullaniciDuzenleModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">Kullanıcı Düzenle</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form th:action="@{/dashboard/mudur/kullanici/guncelle}" method="post">
+                    <div class="modal-body">
+                        <input type="hidden" name="id" id="editId"> <div class="mb-3">
+                        <label>Ad Soyad</label>
+                        <input type="text" name="adSoyad" id="editAd" class="form-control" required>
+                    </div>
+                        <div class="mb-3">
+                            <label>Kullanıcı Adı</label>
+                            <input type="text" name="kullaniciAdi" id="editUser" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label>Yeni Şifre (Değiştirmek istemiyorsanız boş bırakın)</label>
+                            <input type="text" name="sifre" class="form-control">
+                        </div>
+                        <div class="mb-3">
+                            <label>Rolü</label>
+                            <select name="rol" id="editRol" class="form-select">
+                                <option value="MUSTERI">Müşteri</option>
+                                <option value="PERSONEL">Personel</option>
+                                <option value="MUDUR">Müdür</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary">Güncelle</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Düzenle butonlarına tıklanınca verileri alıp modal içindeki inputlara yazar
+        const editBtns = document.querySelectorAll('.duzenle-btn');
+        editBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.getElementById('editId').value = this.getAttribute('data-id');
+                document.getElementById('editAd').value = this.getAttribute('data-ad');
+                document.getElementById('editUser').value = this.getAttribute('data-user');
+                document.getElementById('editRol').value = this.getAttribute('data-rol');
+            });
+        });
+    </script>
         <script>
             document.getElementById('aramaInput').addEventListener('keyup', function() {
                 var value = this.value.toLowerCase();
@@ -151,6 +308,50 @@
                 });
             });
         </script>
+    </div>
+</div>
+<div class="modal fade" id="yeniRandevuModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="fas fa-calendar-plus me-2"></i>Yeni Randevu Oluştur</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form th:action="@{/dashboard/mudur/randevu-ekle}" method="post">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Müşteri Seçin</label>
+                        <select name="musteri_id" class="form-select" required>
+                            <option th:each="m : ${musteriler}" th:value="${m.id}" th:text="${m.adSoyad + ' (' + m.kullaniciAdi + ')'}"></option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Hizmet Seçin</label>
+                        <select name="hizmet_id" class="form-select" required>
+                            <option th:each="h : ${hizmetler}" th:value="${h.hizmet_id}" th:text="${h.ad}"></option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Uzman Personel</label>
+                        <select name="personel_id" class="form-select" required>
+                            <option th:each="p : ${personeller}" th:value="${p.id}" th:text="${p.adSoyad}"></option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Tarih ve Saat</label>
+                        <input type="datetime-local" name="tarih" class="form-control" required>
+                        <small class="text-muted">Mesai saatleri: 09:00 - 18:00</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">İptal</button>
+                    <button type="submit" class="btn btn-primary">Randevuyu Oluştur</button>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 <div class="modal fade" id="yeniUrunModal" tabindex="-1">
@@ -171,5 +372,22 @@
     </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Kullanıcı Arama Fonksiyonu
+    document.getElementById('kullaniciAramaInput').addEventListener('keyup', function() {
+        var value = this.value.toLowerCase();
+        var rows = document.querySelectorAll('#kullaniciTablosu tbody tr');
+
+        rows.forEach(function(row) {
+            var adSoyad = row.cells[0].textContent.toLowerCase();
+
+            if (adSoyad.indexOf(value) > -1) {
+                row.style.display = "";
+            } else {
+                row.style.display = "none";
+            }
+        });
+    });
+</script>
 </body>
 </html>

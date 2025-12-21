@@ -1,36 +1,48 @@
 package com.example.guzelliksalonu.controller;
 
+import com.example.guzelliksalonu.model.Hizmet;
+import com.example.guzelliksalonu.model.Kullanici;
 import com.example.guzelliksalonu.model.Randevu;
 import com.example.guzelliksalonu.model.Urun;
+import com.example.guzelliksalonu.repository.HizmetRepository;
+import com.example.guzelliksalonu.repository.KullaniciRepository;
 import com.example.guzelliksalonu.repository.RandevuRepository;
 import com.example.guzelliksalonu.repository.UrunRepository;
 import com.example.guzelliksalonu.service.UrunService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.time.LocalDateTime;
 
 @Controller
 @RequestMapping("/dashboard/mudur")
 public class MudurController {
     @Autowired
     private UrunService urunService;
-
     @Autowired
     private RandevuRepository randevuRepository;
     @Autowired
     private UrunRepository urunRepository;
+    @Autowired
+    private HizmetRepository  hizmetRepository;
+    @Autowired
+    private KullaniciRepository kullaniciRepository;
 
     @GetMapping
     public String mudurAnaSayfa(Model model) {
-        // Veritabanından tüm ürünleri çek ve sayfaya gönder
+
         model.addAttribute("urunler", urunService.tumUrunleriGetir());
-
-        // Veritabanından tüm randevuları çek ve sayfaya gönder
         model.addAttribute("randevular", randevuRepository.findAll());
+        model.addAttribute("hizmetler", hizmetRepository.findAll());
+        model.addAttribute("personeller", kullaniciRepository.findByRol("PERSONEL"));
+        model.addAttribute("musteriler", kullaniciRepository.findByRol("MUSTERI"));
+        model.addAttribute("tumKullanicilar", kullaniciRepository.findAll());
 
-        return "dashboard/mudur"; // templates/dashboard/mudur.html dosyasını açar
+        return "dashboard/mudur";
     }
 
     @PostMapping("/stok-dus")
@@ -67,14 +79,66 @@ public class MudurController {
         return "redirect:/dashboard/mudur";
     }
 
+    @PostMapping("/randevu-sil")
+    public String randevuSil(@RequestParam Long randevu_id, RedirectAttributes redirectAttributes) {
+        try {
+            randevuRepository.deleteById(randevu_id);
+            redirectAttributes.addFlashAttribute("mesaj", "Randevu başarıyla silindi.");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("hata", "Silme işlemi başarısız: " + e.getMessage());
+        }
+        return "redirect:/dashboard/mudur";
+    }
+
+    @PostMapping("/randevu-ekle")
+    public String randevuEkle(
+            @RequestParam Long hizmet_id,
+            @RequestParam Long personel_id,
+            @RequestParam Long musteri_id,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime tarih,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+            Randevu randevu = new Randevu();
+
+            Hizmet h = hizmetRepository.findById(hizmet_id).orElse(null);
+            Kullanici p = kullaniciRepository.findById(personel_id).orElse(null);
+            Kullanici m = kullaniciRepository.findById(musteri_id).orElse(null);
+
+            if(h == null || p == null || m == null) {
+                throw new RuntimeException("Seçilen hizmet, personel veya müşteri bulunamadı!");
+            }
+
+            randevu.setHizmet(h);
+            randevu.setPersonel(p);
+            randevu.setMusteri(m);
+            randevu.setTarih(tarih);
+            randevu.setRandevu_durum("BEKLEMEDE");
+
+            randevuRepository.save(randevu);
+            redirectAttributes.addFlashAttribute("mesaj", "Randevu başarıyla oluşturuldu.");
+
+        } catch (Exception e) {
+            String hataMesaji = e.getMessage();
+            if(hataMesaji != null && hataMesaji.contains("09:00 - 18:00")) {
+                redirectAttributes.addFlashAttribute("hata", "Randevu saatleri 09:00 - 18:00 arasında olmalıdır!");
+            } else if (hataMesaji != null && hataMesaji.contains("izinlidir")) {
+                redirectAttributes.addFlashAttribute("hata", "Personel o tarihte izinli!");
+            } else if (hataMesaji != null && hataMesaji.contains("başka bir randevusu")) {
+                redirectAttributes.addFlashAttribute("hata", "Personel o saatte dolu!");
+            } else {
+                redirectAttributes.addFlashAttribute("hata", "Randevu oluşturulamadı. Lütfen bilgileri kontrol edin.");
+            }
+        }
+        return "redirect:/dashboard/mudur";
+    }
+
     @PostMapping("/urun/ekle")
     public String urunEkle(@ModelAttribute Urun urun, RedirectAttributes redirectAttributes) {
         try {
             urunRepository.save(urun);
             redirectAttributes.addFlashAttribute("mesaj", "Yeni ürün başarıyla eklendi!");
         } catch (Exception e) {
-            // Konsolda hatanın tam nedenini yazdırır (Sütun adı hatası mı, kısıtlama hatası mı?)
-            e.printStackTrace();
             redirectAttributes.addFlashAttribute("hata", "Ürün eklenemedi: Veri formatı hatalı.");
         }
         return "redirect:/dashboard/mudur";
@@ -95,6 +159,53 @@ public class MudurController {
     public String urunSil(@RequestParam Long urun_id, RedirectAttributes redirectAttributes) {
         urunRepository.deleteById(urun_id);
         redirectAttributes.addFlashAttribute("mesaj", "Ürün sistemden silindi.");
+        return "redirect:/dashboard/mudur";
+    }
+
+    @PostMapping("/kullanici/ekle")
+    public String kullaniciEkle(@ModelAttribute Kullanici kullanici, RedirectAttributes redirectAttributes) {
+        try {
+            if (kullanici.getSifre() == null || kullanici.getSifre().isEmpty()) {
+                kullanici.setSifre("12345678");
+            }
+            kullaniciRepository.save(kullanici);
+            redirectAttributes.addFlashAttribute("mesaj", "Kullanıcı başarıyla oluşturuldu: " + kullanici.getAdSoyad());
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("hata", "Kullanıcı eklenemedi.");
+        }
+        return "redirect:/dashboard/mudur";
+    }
+
+    @PostMapping("/kullanici/guncelle")
+    public String kullaniciGuncelle(@ModelAttribute Kullanici kullanici, RedirectAttributes redirectAttributes) {
+        try {
+            Kullanici mevcut = kullaniciRepository.findById(kullanici.getId()).orElse(null);
+            if (mevcut != null) {
+                mevcut.setAdSoyad(kullanici.getAdSoyad());
+                mevcut.setKullaniciAdi(kullanici.getKullaniciAdi());
+                mevcut.setRol(kullanici.getRol());
+                // Eğer şifre alanına yeni bir şey yazıldıysa güncelle, yoksa eski şifre kalsın
+                if (kullanici.getSifre() != null && !kullanici.getSifre().isEmpty()) {
+                    mevcut.setSifre(kullanici.getSifre());
+                }
+                kullaniciRepository.save(mevcut);
+                redirectAttributes.addFlashAttribute("mesaj", "Kullanıcı bilgileri güncellendi.");
+            }
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("hata", "Güncelleme hatası: " + e.getMessage());
+        }
+        return "redirect:/dashboard/mudur";
+    }
+
+    @PostMapping("/kullanici/sil")
+    public String kullaniciSil(@RequestParam Long id, RedirectAttributes redirectAttributes) {
+        try {
+            kullaniciRepository.deleteById(id);
+            redirectAttributes.addFlashAttribute("mesaj", "Kullanıcı silindi.");
+        } catch (Exception e) {
+            // Eğer kullanıcının randevusu varsa veritabanı silmeye izin vermez (Constraint hatası)
+            redirectAttributes.addFlashAttribute("hata", "Bu kullanıcı silinemez çünkü ait olduğu randevular var!");
+        }
         return "redirect:/dashboard/mudur";
     }
 }
