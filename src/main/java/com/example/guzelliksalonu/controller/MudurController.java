@@ -39,7 +39,7 @@ public class MudurController {
         model.addAttribute("randevular", randevuRepository.findAll());
         model.addAttribute("hizmetler", hizmetRepository.findAll());
         model.addAttribute("personeller", kullaniciRepository.findByRol("PERSONEL"));
-        model.addAttribute("musteriler", kullaniciRepository.findByRol("MUSTERI"));
+        model.addAttribute("musteriler", kullaniciRepository.findByRol("MUSTERİ"));
         model.addAttribute("tumKullanicilar", kullaniciRepository.findAll());
 
         return "dashboard/mudur";
