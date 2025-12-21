@@ -68,8 +68,12 @@
                             <label class="form-label small text-muted fw-bold">Tarih ve Saat</label>
                             <div class="input-group">
                                 <span class="input-group-text bg-light"><i class="far fa-clock text-pink"></i></span>
-                                <input type="datetime-local" name="tarih" class="form-control" required>
+                                <input type="datetime-local" name="tarih" class="form-control" required
+                                       th:min="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd''T''HH:mm')}">
                             </div>
+                            <small class="text-muted mt-1 d-block">
+                                <i class="fas fa-info-circle me-1"></i> Çalışma saatlerimiz 09:00 - 18:00 arasındadır.
+                            </small>
                         </div>
                         <button class="btn btn-primary w-100 fw-bold shadow-sm">
                             <i class="fas fa-check me-2"></i>Randevuyu Kaydet

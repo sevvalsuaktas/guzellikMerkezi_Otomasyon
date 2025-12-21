@@ -77,11 +77,14 @@ public class MusteriController {
             String hataMesaji = e.getMessage();
 
             if (hataMesaji.contains("izinlidir")) {
-                hataMesaji = "Seçtiğiniz personel bu tarihte izinlidir!";
+                redirectAttributes.addFlashAttribute("hata", "⚠️ Seçilen personel bu tarihte izinlidir, lütfen başka tarih seçin.");
             } else if (hataMesaji.contains("başka bir randevusu var")) {
-                hataMesaji = "Bu saat aralığında personelin başka bir randevusu var!";
+                redirectAttributes.addFlashAttribute("hata", "⚠️ Personelin bu saatte dolu! Lütfen başka bir saat seçin.");
+            } else if (hataMesaji.contains("09:00 - 18:00")) {
+                redirectAttributes.addFlashAttribute("hata", "⚠️ Randevular sadece 09:00 - 18:00 çalışma saatleri arasında alınabilir!");
+            } else {
+                redirectAttributes.addFlashAttribute("hata", "Bir hata oluştu, lütfen bilgileri kontrol edip tekrar deneyin.");
             }
-            redirectAttributes.addFlashAttribute("hata", hataMesaji);
             return "redirect:/dashboard/musteri";
         }
     }
