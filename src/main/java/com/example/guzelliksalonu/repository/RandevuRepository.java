@@ -13,13 +13,6 @@ import java.util.List;
 
 @Repository
 public interface RandevuRepository extends JpaRepository<Randevu, Long> {
-//    // PostgreSQL'deki prosedürü çağıran metod
-//    @Procedure(procedureName = "sp_randevu_tamamla")
-//    void randevuyuTamamla(
-//            @Param("p_randevu_id") Integer randevu_id,
-//            @Param("p_urun_id") Integer urun_id,
-//            @Param("p_miktar") Integer stokMiktari
-//    );
 
     @Modifying
     @Transactional
