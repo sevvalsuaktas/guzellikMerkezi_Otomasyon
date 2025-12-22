@@ -10,6 +10,7 @@ import com.example.guzelliksalonu.repository.RandevuRepository;
 import com.example.guzelliksalonu.repository.UrunRepository;
 import com.example.guzelliksalonu.service.UrunService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -146,8 +147,14 @@ public class MudurController {
 
     @PostMapping("/urun/sil")
     public String urunSil(@RequestParam Long urun_id, RedirectAttributes redirectAttributes) {
-        urunRepository.deleteById(urun_id);
-        redirectAttributes.addFlashAttribute("mesaj", "Ürün sistemden silindi.");
+        try {
+            urunRepository.deleteById(urun_id);
+            redirectAttributes.addFlashAttribute("mesaj", "Ürün başarıyla silindi.");
+        } catch (DataIntegrityViolationException e) {
+            redirectAttributes.addFlashAttribute("hata", "Bu ürün silinemez! Çünkü şu an bir HİZMETE bağlı. Önce hizmet ayarlarından bağlantıyı kaldırın.");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("hata", "Ürün silinemedi: " + e.getMessage());
+        }
         return "redirect:/dashboard/mudur";
     }
 

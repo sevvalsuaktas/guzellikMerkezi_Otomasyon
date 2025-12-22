@@ -277,26 +277,26 @@
             </div>
             <form th:action="@{/dashboard/mudur/hizmet/guncelle}" method="post">
                 <div class="modal-body">
-                    <input type="hidden" name="hizmetId" id="hizmetEditId">
+                    <input type="hidden" name="hizmet_id" id="hizmetEditId">
 
                     <div class="mb-3">
                         <label>Hizmet Adı</label>
-                        <input type="text" name="hizmetAdi" id="hizmetEditAd" class="form-control" required>
+                        <input type="text" name="ad" id="hizmetEditAd" class="form-control" required>
                     </div>
                     <div class="row">
                         <div class="col-6 mb-3">
                             <label>Fiyat (TL)</label>
-                            <input type="number" name="fiyat" id="hizmetEditFiyat" class="form-control" required>
+                            <input type="number" name="hizmet_fiyati" id="hizmetEditFiyat" class="form-control" required>
                         </div>
                         <div class="col-6 mb-3">
                             <label>Süre (Dk)</label>
-                            <input type="number" name="sure" id="hizmetEditSure" class="form-control" required>
+                            <input type="number" name="hizmet_sure" id="hizmetEditSure" class="form-control" required>
                         </div>
                     </div>
 
                     <div class="mb-3 p-3 bg-light border rounded">
                         <label class="fw-bold text-success">Bu Hizmet Hangi Ürünü Harcar?</label>
-                        <select name="urunId" id="hizmetEditUrun" class="form-select">
+                        <select name="urun_id" id="hizmetEditUrun" class="form-select">
                             <option value="">-- Hiçbir Ürün Kullanmaz (Örn: Saç Kesimi) --</option>
                             <option th:each="u : ${urunler}"
                                     th:value="${u.urun_id}"
