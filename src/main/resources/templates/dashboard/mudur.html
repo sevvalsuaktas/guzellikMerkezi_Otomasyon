@@ -56,7 +56,15 @@
                         <tbody>
                         <tr th:each="urun : ${urunler}">
                             <td th:text="${urun.urun_adi}"></td>
-                            <td th:text="${urun.stokMiktari}"></td>
+                            <td>
+                                <span th:text="${urun.stokMiktari}"
+                                      th:class="${urun.stokMiktari <= urun.kritikSeviye ? 'text-danger fw-bold fs-5' : ''}">
+                                </span>
+                                <span th:if="${urun.stokMiktari <= urun.kritikSeviye}"
+                                      class="badge bg-danger ms-2 blink-effect">
+                                    <i class="fas fa-exclamation-triangle"></i> KRİTİK!
+                                </span>
+                            </td>
                             <td>
                                 <form th:action="@{/dashboard/mudur/stok-dus}" method="post" style="display:inline;">
                                     <input type="hidden" name="urun_id" th:value="${urun.urun_id}">
@@ -441,45 +449,45 @@
             <form th:action="@{/dashboard/mudur/randevu-ekle}" method="post">
                 <div class="modal-body">
 
-                    <div class="mb-3 border p-2 rounded bg-light">
-                        <div class="form-check form-switch">
-                            <input class="form-check-input" type="checkbox" id="yeniMusteriToggle" onchange="toggleMusteriModu()">
-                            <label class="form-check-label fw-bold" for="yeniMusteriToggle">Yeni Müşteri Kaydı Oluştur</label>
-                        </div>
-                    </div>
+<!--                    <div class="mb-3 border p-2 rounded bg-light">-->
+<!--                        <div class="form-check form-switch">-->
+<!--                            <input class="form-check-input" type="checkbox" id="yeniMusteriToggle" onchange="toggleMusteriModu()">-->
+<!--                            <label class="form-check-label fw-bold" for="yeniMusteriToggle">Yeni Müşteri Kaydı Oluştur</label>-->
+<!--                        </div>-->
+<!--                    </div>-->
 
                     <div class="mb-3" id="mevcutMusteriDiv">
                         <label class="form-label">Kayıtlı Müşteri Seçin</label>
-                        <select name="musteriId" class="form-select">
+                        <select name="musteri_id" class="form-select">
                             <option value="">Seçiniz...</option>
                             <option th:each="m : ${musteriler}" th:value="${m.id}" th:text="${m.adSoyad + ' (' + m.kullaniciAdi + ')'}"></option>
                         </select>
                     </div>
 
-                    <div id="yeniMusteriDiv" style="display: none;">
-                        <div class="mb-3">
-                            <label class="form-label text-pink fw-bold"><i class="fas fa-user-plus me-2"></i>Müşteri Adı Soyadı</label>
-                            <input type="text" name="yeniAdSoyad" class="form-control" placeholder="Örn: Ayşe Yılmaz">
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label text-pink fw-bold"><i class="fas fa-phone me-2"></i>Kullanıcı Adı</label>
-                            <input type="text" name="yeniKullaniciAdi" class="form-control" placeholder="Örn: 0555...">
-                            <small class="text-muted" style="font-size: 0.7rem;">* Bu kullanıcı adı olacaktır.</small>
-                        </div>
-                    </div>
+<!--                    <div id="yeniMusteriDiv" style="display: none;">-->
+<!--                        <div class="mb-3">-->
+<!--                            <label class="form-label text-pink fw-bold"><i class="fas fa-user-plus me-2"></i>Müşteri Adı Soyadı</label>-->
+<!--                            <input type="text" name="yeniAdSoyad" class="form-control" placeholder="Örn: Ayşe Yılmaz">-->
+<!--                        </div>-->
+<!--                        <div class="mb-3">-->
+<!--                            <label class="form-label text-pink fw-bold"><i class="fas fa-phone me-2"></i>Kullanıcı Adı</label>-->
+<!--                            <input type="text" name="yeniKullaniciAdi" class="form-control" placeholder="Örn: ayse.yilmaz">-->
+<!--                            <small class="text-muted" style="font-size: 0.7rem;">* Bu kullanıcı adı olacaktır.</small>-->
+<!--                        </div>-->
+<!--                    </div>-->
 
                     <hr>
 
                     <div class="mb-3">
                         <label class="form-label">Hizmet Seçin</label>
-                        <select name="hizmetId" class="form-select" required>
+                        <select name="hizmet_id" class="form-select" required>
                             <option th:each="h : ${hizmetler}" th:value="${h.hizmet_id}" th:text="${h.ad}"></option>
                         </select>
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label">Uzman Personel</label>
-                        <select name="personelId" class="form-select" required>
+                        <select name="personel_id" class="form-select" required>
                             <option th:each="p : ${personeller}" th:value="${p.id}" th:text="${p.adSoyad}"></option>
                         </select>
                     </div>
