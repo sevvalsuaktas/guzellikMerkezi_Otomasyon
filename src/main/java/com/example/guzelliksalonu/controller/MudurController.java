@@ -60,21 +60,10 @@ public class MudurController {
     @PostMapping("/randevu-tamamla")
     public String randevuTamamla(@RequestParam Long randevu_id, RedirectAttributes redirectAttributes) {
         try {
-            // 1. Randevuyu bul
-            Randevu randevu = randevuRepository.findById(randevu_id).orElse(null);
-
-            if (randevu != null && randevu.getHizmet() != null) {
-                // 2. Hizmetin hangi ürünü kullandığını al
-                Integer bagliUrunId = randevu.getHizmet().getUrun_id();
-
-                // 3. Stored Procedure'ü çağır (Otomatik stok düşürür)
-                // p_miktar her işlemde 1 adet düşecek şekilde ayarlandı
-                randevuRepository.randevuyuTamamla(randevu_id.intValue(), bagliUrunId, 1);
-
-                redirectAttributes.addFlashAttribute("mesaj", "Randevu tamamlandı ve stok güncellendi!");
-            }
+            randevuRepository.randevuyuTamamla(randevu_id.intValue());
+            redirectAttributes.addFlashAttribute("mesaj", "Randevu başarıyla tamamlandı.");
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("hata", "Hata: " + e.getMessage());
+            redirectAttributes.addFlashAttribute("hata", "İşlem başarısız: " + e.getMessage());
         }
         return "redirect:/dashboard/mudur";
     }
@@ -205,6 +194,69 @@ public class MudurController {
         } catch (Exception e) {
             // Eğer kullanıcının randevusu varsa veritabanı silmeye izin vermez (Constraint hatası)
             redirectAttributes.addFlashAttribute("hata", "Bu kullanıcı silinemez çünkü ait olduğu randevular var!");
+        }
+        return "redirect:/dashboard/mudur";
+    }
+
+    @PostMapping("/hizmet/guncelle")
+    public String hizmetGuncelle(
+            @RequestParam Long hizmet_id,
+            @RequestParam String ad,
+            @RequestParam Double hizmet_fiyati,
+            @RequestParam Integer hizmet_sure,
+            @RequestParam(required = false) Long urun_id,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+            Hizmet hizmet = hizmetRepository.findById(hizmet_id).orElse(null);
+            if (hizmet != null) {
+                hizmet.setAd(ad);
+                hizmet.setHizmet_fiyati(hizmet_fiyati);
+                hizmet.setHizmet_sure(hizmet_sure);
+
+                // Eğer ürün seçildiyse bağla, seçilmediyse (Yok) yap
+                if (urun_id != null) {
+                    Urun urun = urunRepository.findById(urun_id).orElse(null);
+                    hizmet.setUrun_id(urun != null ? urun.getUrun_id().intValue() : null);
+                } else {
+                    hizmet.setUrun_id(null);
+                }
+
+                hizmetRepository.save(hizmet);
+                redirectAttributes.addFlashAttribute("mesaj", "Hizmet ve ürün bağlantısı güncellendi.");
+            }
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("hata", "Güncelleme hatası: " + e.getMessage());
+        }
+        return "redirect:/dashboard/mudur";
+    }
+
+    @PostMapping("/hizmet/ekle")
+    public String hizmetEkle(
+            @RequestParam String ad,
+            @RequestParam Double hizmet_fiyati,
+            @RequestParam Integer hizmet_sure,
+            @RequestParam(required = false) Long urun_id,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+            Hizmet yeniHizmet = new Hizmet();
+            yeniHizmet.setAd(ad);
+            yeniHizmet.setHizmet_fiyati(hizmet_fiyati);
+            yeniHizmet.setHizmet_sure(hizmet_sure);
+
+            if (urun_id != null) {
+                Urun urun = urunRepository.findById(urun_id).orElse(null);
+                yeniHizmet.setUrun_id(urun != null ? urun.getUrun_id().intValue() : null);
+            } else {
+                yeniHizmet.setUrun_id(null);
+            }
+
+            hizmetRepository.save(yeniHizmet);
+            redirectAttributes.addFlashAttribute("mesaj", "Yeni hizmet başarıyla eklendi!");
+
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("hata", "Hizmet eklenemedi: " + e.getMessage());
         }
         return "redirect:/dashboard/mudur";
     }

@@ -23,4 +23,12 @@ public class UrunService {
         urun.setStokMiktari(urun.getStokMiktari() - stokMiktari);
         urunRepository.save(urun); // burada trigger devreye girecek
     }
+
+    public Urun urunBul(Long id) {
+        // ID null gelirse null döndür, hata verme
+        if (id == null) return null;
+
+        // Veritabanından ürünü bul, yoksa null dön
+        return urunRepository.findById(id).orElse(null);
+    }
 }

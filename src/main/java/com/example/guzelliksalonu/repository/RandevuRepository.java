@@ -2,9 +2,10 @@ package com.example.guzelliksalonu.repository;
 
 import com.example.guzelliksalonu.model.Kullanici;
 import com.example.guzelliksalonu.model.Randevu;
+import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.jpa.repository.query.Procedure;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
@@ -12,13 +13,18 @@ import java.util.List;
 
 @Repository
 public interface RandevuRepository extends JpaRepository<Randevu, Long> {
-    // PostgreSQL'deki prosedürü çağıran metod
-    @Procedure(procedureName = "sp_randevu_tamamla")
-    void randevuyuTamamla(
-            @Param("p_randevu_id") Integer randevu_id,
-            @Param("p_urun_id") Integer urun_id,
-            @Param("p_miktar") Integer stokMiktari
-    );
+//    // PostgreSQL'deki prosedürü çağıran metod
+//    @Procedure(procedureName = "sp_randevu_tamamla")
+//    void randevuyuTamamla(
+//            @Param("p_randevu_id") Integer randevu_id,
+//            @Param("p_urun_id") Integer urun_id,
+//            @Param("p_miktar") Integer stokMiktari
+//    );
+
+    @Modifying
+    @Transactional
+    @Query(value = "CALL sp_randevu_tamamla(:randevu_id)", nativeQuery = true)
+    void randevuyuTamamla(@Param("randevu_id") Integer randevu_id);
 
     @Query("SELECT r FROM Randevu r ORDER BY r.tarih ASC")
     List<Randevu> tumRandevulariSiraliGetir();
